@@ -12,7 +12,7 @@
 //                               dialogue (band='front'); empty by default
 //     .nilvn-fader           <- full-screen fade for transitions
 
-import { cleanTheme, themeDefaultsCss, themeVar } from './theme.js'
+import { cleanTheme, isDark, readableOn, swapColor, themeDefaultsCss, themeVar } from './theme.js'
 import type {
   Renderer,
   StageState,
@@ -508,6 +508,7 @@ const BASE_CSS = `
 .nilvn-screens{pointer-events:none;z-index:40}
 .nilvn-screen{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--nilvn-space-m);padding:max(24px,6cqh) max(24px,6cqw);box-sizing:border-box;color:var(--nilvn-screen-color);cursor:default;text-align:center;overflow:hidden}
 .nilvn-screen__bg{position:absolute;inset:0;z-index:-1;background:var(--screen-bg,var(--nilvn-screen-bg)) center/cover no-repeat}
+.nilvn-screen__bg::after{content:'';position:absolute;inset:0;background:var(--nilvn-screen-veil);opacity:var(--screen-dim,0)}
 .nilvn-screen--left{align-items:flex-start;text-align:left;padding-left:max(24px,10cqw)}
 .nilvn-screen--right{align-items:flex-end;text-align:right;padding-right:max(24px,10cqw)}
 .nilvn-screen--bottom{justify-content:flex-end;padding-bottom:max(24px,8cqh)}
@@ -1089,6 +1090,11 @@ export class DomRenderer implements Renderer, EditStage {
     if (model.background) el.style.setProperty('--screen-bg', model.background)
     if (model.color) el.style.color = model.color
     if (model.shadow) el.style.setProperty(themeVar('screen-heading-shadow'), model.shadow)
+    if (model.dim) {
+      el.style.setProperty('--screen-dim', String(Math.max(0, Math.min(1, model.dim))))
+      // The veil quiets the picture toward the opposite of the words: dark words get a light one.
+      if (isDark(model.color ?? this.getTheme()['screen-color'])) el.style.setProperty(themeVar('screen-veil'), '#fffafc')
+    }
     el.append(bg)
     if (model.logo) {
       const img = document.createElement('img')
@@ -1188,6 +1194,7 @@ export class DomRenderer implements Renderer, EditStage {
       this.root.style.setProperty(themeVar(k), v)
       this.paintedTokens.add(k)
     }
+    if (this.nameEl && !this.nameEl.classList.contains('nilvn-hidden')) this.paintName()
   }
 
   /** Inject a stylesheet once; pass an id to dedupe (plugins use plugin name).
@@ -1987,6 +1994,9 @@ export class DomRenderer implements Renderer, EditStage {
     for (const [id, slot] of this.chars) slot.el.classList.toggle('nilvn-dim', active && id !== speaker)
   }
 
+  /** The speaker's own colours (setName), kept to re-tint the tag when the theme changes. */
+  private nameColors: { color?: string; text?: string } = {}
+
   setName(name?: string, color?: string, textColor?: string): void {
     if (!name) {
       this.nameEl.classList.add('nilvn-hidden')
@@ -1994,12 +2004,28 @@ export class DomRenderer implements Renderer, EditStage {
     }
     this.nameEl.classList.remove('nilvn-hidden')
     this.nameEl.textContent = name
-    const st = this.nameEl.style
-    // Per-actor colours ride on the tag itself and win over the root's theme
-    // tokens; absent = the theme's `name-bg` / `name-color`.
-    if (color) st.setProperty('--nilvn-name-bg', color)
+    this.nameColors = { color, text: textColor }
+    this.paintName()
+  }
+
+  /** Per-actor colours ride on the tag itself and win over the root's theme
+   *  tokens; absent = the theme's `name-bg` / `name-color`. A theme that names
+   *  its tag's colour (`name-tint`) has that colour swapped for the actor's in
+   *  its skin drawing and background too, so a drawn tag takes the colour. */
+  private paintName(): void {
+    const st = this.nameEl.style, { color, text } = this.nameColors
+    const theme = this.getTheme(), tint = theme['name-tint']
+    const tinted = !!color && !!tint && tint !== 'none'
+    for (const k of ['name-skin', 'name-skin-slice'] as const) {
+      const v = theme[k]
+      if (tinted && v && v !== 'none') st.setProperty(themeVar(k), swapColor(v, tint!, color!))
+      else st.removeProperty(themeVar(k))
+    }
+    if (color) st.setProperty('--nilvn-name-bg', tinted && theme['name-bg'] ? swapColor(theme['name-bg'], tint!, color) : color)
     else st.removeProperty('--nilvn-name-bg')
-    if (textColor) st.setProperty('--nilvn-name-color', textColor)
+    // The theme's text colour was picked for its own tag: keep it readable on the actor's.
+    const ink = text ?? (color ? readableOn(color, theme['name-color']) : undefined)
+    if (ink) st.setProperty('--nilvn-name-color', ink)
     else st.removeProperty('--nilvn-name-color')
     // `--name-color` (pre-0.15) is kept one minor version as a READ alias for
     // host CSS that consulted it; the stylesheet no longer reads it.
@@ -2468,8 +2494,8 @@ export class DomRenderer implements Renderer, EditStage {
       camera: cameraState(this.cameraModel),
       cover: coverState(this.fader),
       name: this.nameEl.classList.contains('nilvn-hidden') ? undefined : (this.nameEl.textContent ?? undefined),
-      nameColor: this.nameEl.style.getPropertyValue('--nilvn-name-bg') || undefined,
-      nameTextColor: this.nameEl.style.getPropertyValue('--nilvn-name-color') || undefined,
+      nameColor: this.nameColors.color,
+      nameTextColor: this.nameColors.text,
       theme: Object.keys(this.themeScript).length ? { ...this.themeScript } : undefined,
       text: this.textEl.textContent ?? '',
       dialog: !this.dialog.classList.contains('nilvn-hidden'),

@@ -990,6 +990,8 @@ export interface TitleConfig {
   /** The heading's shadow (a CSS `text-shadow`; `"none"` for none) — a dark
    *  `color` usually wants a light or no shadow. Default: the theme's `screen-heading-shadow`. */
   shadow?: string
+  /** A dark veil over the background, 0–1 (0.4 = the background at 60%), so the text reads on a busy picture. Default 0. */
+  dim?: number
   bgm?: string
   bgmVolume?: number
   /** Button ids in order: `new`, `continue` (shown when an autosave exists),
@@ -1012,6 +1014,8 @@ export interface EndingConfig {
   color?: string
   /** The heading's shadow (a CSS `text-shadow`; `"none"` for none). Default: the theme's `screen-heading-shadow`. */
   shadow?: string
+  /** A dark veil over the background, 0–1 (0.4 = the background at 60%), so the text reads on a busy picture. Default 0. */
+  dim?: number
   bgm?: string
   bgmVolume?: number
   /** Rolling credits: a multi-line string or a list of lines (`@key` per line ok). */
@@ -1332,6 +1336,9 @@ export interface WindowConfig {
   nameSkin?: string
   nameSlice?: number | string
   nameSliceWidth?: string | number
+  /** `name-tint`: the colour the tag's skin and background are drawn in — a
+   *  speaker's own `color` takes its place there. */
+  nameTint?: string
   /** `indicator-color`. */
   indicatorColor?: string
 }

@@ -427,6 +427,8 @@ export interface ScreenModel {
   color?: string
   /** The heading's `text-shadow`; default the theme's `screen-heading-shadow`. */
   shadow?: string
+  /** How much a dark veil over the background quiets it (0–1), so the text reads. */
+  dim?: number
   layout?: 'center' | 'left' | 'right' | 'bottom'
   buttons: ScreenButton[]
   /** Rolling credits, one entry per line; empty entries are blank lines. */

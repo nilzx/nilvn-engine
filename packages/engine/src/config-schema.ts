@@ -87,10 +87,11 @@ export const CONFIG_SCHEMA: ConfigSchema = obj({
     nameSkin: str,
     nameSlice: len,
     nameSliceWidth: len,
+    nameTint: str,
     indicatorColor: str,
   }),
-  title: obj({ enabled: bool, heading: str, subtitle: str, logo: str, logoWidth: len, background: str, color: str, shadow: str, bgm: str, bgmVolume: num, buttons: strList, layout: oneOf('center', 'left', 'right', 'bottom'), version: bool }),
-  ending: table(obj({ enabled: bool, heading: str, subtitle: str, background: str, color: str, shadow: str, bgm: str, bgmVolume: num, credits: { type: ['string', 'array'], items: str }, creditsDuration: num, after: oneOf('title', 'restart', 'none'), buttons: bool })),
+  title: obj({ enabled: bool, heading: str, subtitle: str, logo: str, logoWidth: len, background: str, color: str, shadow: str, dim: num, bgm: str, bgmVolume: num, buttons: strList, layout: oneOf('center', 'left', 'right', 'bottom'), version: bool }),
+  ending: table(obj({ enabled: bool, heading: str, subtitle: str, background: str, color: str, shadow: str, dim: num, bgm: str, bgmVolume: num, credits: { type: ['string', 'array'], items: str }, creditsDuration: num, after: oneOf('title', 'restart', 'none'), buttons: bool })),
   saves: obj({ autosave: { type: ['string', 'boolean'], enum: ['label', 'line', false] }, pages: num, slotsPerPage: num, thumbnail: oneOf('bg', 'none') }),
   menu: obj({
     enabled: bool,

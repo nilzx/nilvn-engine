@@ -192,6 +192,7 @@ export function windowTheme(win: WindowConfig, resolve: (path: string) => string
       case 'nameColor': t['name-color'] = str(v); break
       case 'nameSize': t['name-size'] = str(v); break
       case 'nameRadius': t['name-radius'] = str(v); break
+      case 'nameTint': t['name-tint'] = str(v); break
       case 'nameSkin':
         if (typeof v === 'string' && v && v !== 'none') {
           Object.assign(t, skinTokens('name', `url("${resolve(v)}")`, win.nameSlice, win.nameSliceWidth))

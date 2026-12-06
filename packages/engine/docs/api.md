@@ -295,6 +295,7 @@ anyway, so typos surface without breaking the page.
 | `name-shadow` | The name tag's drop shadow (a CSS `box-shadow`). *(since 0.19.0)* |
 | `name-radius` | The name tag's corner radius (a pill by default). *(since 0.20.0)* |
 | `name-skin` / `name-skin-slice` | An image behind the name tag, stretched or nine-sliced (`[window] nameSkin` / `nameSlice` build them). *(since 0.20.0)* |
+| `name-tint` | The colour the tag's skin and `name-bg` are drawn in (`[window] nameTint`): a speaker's own colour takes its place in both. *(since 0.20.0)* |
 | `indicator-color` / `indicator-size` | The click-to-continue chevron. |
 | `choices-backdrop` | The veil behind a choices prompt. |
 | `choices-gap` / `choice-width` | Space between the buttons; each button's minimum width. |
@@ -314,6 +315,7 @@ anyway, so typos surface without breaking the page.
 | `choice-cursor` / `choice-cursor-color` | A cursor beside the hovered or focused option — a CSS `content` value (`"\25B6"`), `none` by default — and its colour (`choice-hover`). *(since 0.20.0)* |
 | `choice-focus-ring` | The keyboard-focus outline on an option (`focus-ring`; `none` when a cursor marks focus). *(since 0.20.0)* |
 | `screen-bg` / `screen-color` / `screen-heading-shadow` | The title / ending / loading pages: the veil behind a page without a `background`, the page's text, and the heading's shadow (`[title]` / `[ending.<id>]` `color` and `shadow` override the last two per page). *(since 0.19.0)* |
+| `screen-veil` | The veil a title / ending page's `dim` lays over its background. *(since 0.20.0)* |
 | `panel-bg` / `panel-border` / `panel-color` | Menus, screens and plugin panels. |
 | `button-bg` / `button-color` / `button-border` / `button-hover` | Buttons on those panels. |
 | `menu-button-bg` / `menu-button-color` / `menu-button-border` / `menu-button-radius` / `menu-button-size` | The in-game menu's ☰ entry button: a round chip drawn like a HUD (`hud-bg` / `hud-color` / `hud-border`) by default, and its size — a HUD on the ☰'s corner stands beside it, that far in. *(since 0.20.0)* |
@@ -385,6 +387,7 @@ Every token's default, as the base stylesheet declares it (generated from
 | `name-radius` | `var(--nilvn-radius-pill)` |
 | `name-skin` | `none` |
 | `name-skin-slice` | `none` |
+| `name-tint` | `none` |
 | `indicator-color` | `color-mix(in srgb, var(--nilvn-text) 85%, transparent)` |
 | `indicator-size` | `max(9px, 1.6cqh)` |
 | `choices-backdrop` | `rgba(12,8,24,.32)` |
@@ -435,6 +438,7 @@ Every token's default, as the base stylesheet declares it (generated from
 | `bar-height` | `max(6px, 1.2cqh)` |
 | `screen-bg` | `radial-gradient(90% 70% at 15% 0%, color-mix(in srgb, var(--nilvn-accent) 26%, transparent), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(255,110,170,.16), transparent 70%), #16121f` |
 | `screen-color` | `var(--nilvn-panel-color)` |
+| `screen-veil` | `#080610` |
 | `screen-heading-shadow` | `0 2px 16px rgba(8,4,20,.45)` |
 | `panel-bg` | `rgba(33,28,48,.98)` |
 | `panel-border` | `1px solid color-mix(in srgb, var(--nilvn-panel-color) 10%, transparent)` |

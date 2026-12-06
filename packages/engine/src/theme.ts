@@ -82,6 +82,9 @@ export const THEME_TOKENS: Readonly<Record<string, string>> = Object.freeze({
   // the name tag's skin ([window] nameSkin): a stretched image, or a nine-slice `border-image` value
   'name-skin': 'none',
   'name-skin-slice': 'none',
+  // the colour the tag's skin / background is drawn in ([window] nameTint): an
+  // actor's own colour takes its place there; none = an actor colour only replaces `name-bg`
+  'name-tint': 'none',
   // click-to-continue indicator
   'indicator-color': 'color-mix(in srgb, var(--nilvn-text) 85%, transparent)',
   'indicator-size': 'max(9px, 1.6cqh)',
@@ -146,6 +149,8 @@ export const THEME_TOKENS: Readonly<Record<string, string>> = Object.freeze({
   // `color` and `shadow` set the last two per page)
   'screen-bg': 'radial-gradient(90% 70% at 15% 0%, color-mix(in srgb, var(--nilvn-accent) 26%, transparent), transparent 70%), radial-gradient(80% 70% at 100% 100%, rgba(255,110,170,.16), transparent 70%), #16121f',
   'screen-color': 'var(--nilvn-panel-color)',
+  // the veil a title / ending page's `dim` lays over its background
+  'screen-veil': '#080610',
   'screen-heading-shadow': '0 2px 16px rgba(8,4,20,.45)',
   // panels and buttons (menus, screens, plugin overlays)
   'panel-bg': 'rgba(33,28,48,.98)',
@@ -223,4 +228,50 @@ export function cleanTheme(tokens: ThemeTokens | undefined): Record<string, stri
     out[k] = String(v)
   }
   return out
+}
+
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** `value` with every use of the colour `from` replaced by `to` — written as
+ *  is, or percent-encoded inside an SVG data URI (`%23…`). Case-insensitive. */
+export function swapColor(value: string, from: string, to: string): string {
+  const enc = (c: string): string => c.replace(/[%#<>{}]/g, encodeURIComponent)
+  // Not the start of a longer hex colour (#000 in #000000).
+  const at = (c: string): RegExp => new RegExp(escapeRe(c) + '(?![0-9a-f])', 'gi')
+  return value.replace(at(enc(from)), enc(to)).replace(at(from), to)
+}
+
+/** sRGB of a `#rgb` / `#rrggbb` (alpha ignored), or null for anything else. */
+function hexRgb(c: string | undefined): [number, number, number] | null {
+  const m = /^#([0-9a-f]{3,8})$/i.exec(c?.trim() ?? '')
+  if (!m) return null
+  const h = m[1]!.length < 6 ? [...m[1]!.slice(0, 3)].map((x) => x + x).join('') : m[1]!.slice(0, 6)
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number]
+}
+
+const luminance = ([r, g, b]: [number, number, number]): number => {
+  const ch = (v: number): number => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+}
+const contrast = (a: [number, number, number], b: [number, number, number]): number => {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p)
+  return (x! + 0.05) / (y! + 0.05)
+}
+
+/** Is `c` a dark colour (a hex the eye reads as dark)? Undefined for colours it cannot read. */
+export function isDark(c: string | undefined): boolean | undefined {
+  const rgb = hexRgb(c)
+  return rgb ? luminance(rgb) < 0.25 : undefined
+}
+
+/** A text colour for a name tag of colour `bg`: `preferred` while it stays
+ *  readable there (contrast 3:1), else white or near-black, whichever reads
+ *  better. Colours it cannot read (not hex) leave `preferred` alone. */
+export function readableOn(bg: string, preferred: string | undefined): string | undefined {
+  const b = hexRgb(bg)
+  if (!b) return preferred
+  const p = hexRgb(preferred)
+  if (p && contrast(b, p) >= 3) return preferred
+  const light: [number, number, number] = [255, 255, 255], dark: [number, number, number] = [29, 27, 38]
+  return contrast(b, light) >= contrast(b, dark) ? '#ffffff' : '#1d1b26'
 }

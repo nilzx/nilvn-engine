@@ -282,6 +282,7 @@ memorising token names.
 | `textSize`, `textColor`, `lineHeight`, `textShadow` | | `text-size`, `text-color`, `text-line-height`, `text-shadow` |
 | `nameBackground`, `nameColor`, `nameSize`, `nameRadius` | | `name-bg`, `name-color`, `name-size`, `name-radius` *(`nameRadius` since 0.20.0)* |
 | `nameSkin` (+ `nameSlice`, `nameSliceWidth`) *(since 0.20.0)* | path | `name-skin` / `name-skin-slice`: an image behind the name tag, stretched or nine-sliced exactly like `skin` / `slice` / `sliceWidth`; it also clears the tag's pill (`name-bg = transparent`, `name-radius = 0`, `name-shadow = none`) unless `nameBackground` / `nameRadius` are given. |
+| `nameTint` *(since 0.20.0)* | colour | `name-tint`: the colour the tag's skin and `nameBackground` are drawn in. A speaker's own `color` takes its place there, so a drawn tag takes each character's colour; the text colour stays `nameColor` while it reads on that colour (contrast 3:1), else white or near-black. Without it an actor's colour only replaces `name-bg`. |
 | `indicatorColor` | colour | `indicator-color` |
 
 Lengths use the stage's container units (`cqh` / `cqw` = 1 % of the stage
@@ -312,6 +313,7 @@ the `[game] title` and a New-game button.
 | `background` | path or CSS | An image path, or a colour / gradient (`"#0b1c2e"`, `"linear-gradient(…)"`). |
 | `color` *(since 0.19.0)* | CSS colour | The heading and subtitle colour — for a light background. The buttons keep the `button-*` tokens. |
 | `shadow` *(since 0.19.0)* | CSS `text-shadow` | The heading's shadow; `"none"` for none. The default dark shadow blurs a dark `color` — pair a dark `color` with `"none"` or a light shadow. Default: the theme's `screen-heading-shadow`. |
+| `dim` *(since 0.20.0)* | number 0–1 | A veil over the background so the text reads on a busy picture (`0.4` = the picture at 60%): dark (the theme's `screen-veil`), or light when the page's text colour is dark. Default `0`. |
 | `bgm`, `bgmVolume` | path, 0..1 | Music while the page is up (stopped when the story starts). |
 | `buttons` | string[] | Ids in order: `new`, `continue` (shown only when an autosave exists); `load` / `settings` once those screens exist; `ui:<id>` opens a panel; a plugin's button by `<plugin>:<item>` (the plugin's full id or its id's last segment, `album:open`), and `plugins` for the plugins' buttons the list does not name — without it they follow the list *(since 0.19.0)*. Default `["new", "continue"]`. Unknown ids are reported. |
 | `layout` | `center` \| `left` \| `right` \| `bottom` | Where the block sits. |
@@ -330,6 +332,7 @@ with no table still gets a page (the chrome's "The End" and the two buttons).
 | `background` | path or CSS | As for `[title]`. |
 | `color` *(since 0.19.0)* | CSS colour | The heading, subtitle and credits colour — for a light CG. |
 | `shadow` *(since 0.19.0)* | CSS `text-shadow` | The heading's shadow; `"none"` for none. The default dark shadow blurs a dark `color` — pair a dark `color` with `"none"` or a light shadow. Default: the theme's `screen-heading-shadow`. |
+| `dim` *(since 0.20.0)* | number 0–1 | A veil over the background so the text reads on a busy picture (`0.4` = the picture at 60%): dark (the theme's `screen-veil`), or light when the page's text colour is dark. Default `0`. |
 | `bgm`, `bgmVolume` | | Music for the page. |
 | `credits` | string | Rolling credits: a multi-line string (or an array of lines), one entry per line, `@key` per line ok. |
 | `creditsDuration` | seconds | How long the roll takes (default from the line count). |
